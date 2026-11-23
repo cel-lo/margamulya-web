@@ -13,14 +13,16 @@ $name = env('DB_NAME', 'margamulya');
 try {
     db();
 } catch (PDOException $e) {
+    $opt = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION];
+    if ($ca = env('DB_SSL_CA')) $opt[PDO::MYSQL_ATTR_SSL_CA] = $ca;
     $pdo = new PDO(sprintf('mysql:host=%s;port=%s;charset=utf8mb4', env('DB_HOST', '127.0.0.1'), env('DB_PORT', '3306')),
-        env('DB_USER', 'root'), env('DB_PASS', ''), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        env('DB_USER', 'root'), env('DB_PASS', ''), $opt);
     $pdo->exec("CREATE DATABASE IF NOT EXISTS `$name` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
     echo "Database $name dibuat.\n";
 }
 
 if ($fresh) {
-    foreach (['report_logs', 'reports', 'messages', 'apbdes', 'places', 'gallery', 'agenda', 'posts', 'data_items', 'aparatur', 'media', 'users', 'settings'] as $t) {
+    foreach (['throttle', 'report_logs', 'reports', 'messages', 'apbdes', 'places', 'gallery', 'agenda', 'posts', 'data_items', 'aparatur', 'media', 'users', 'settings'] as $t) {
         db()->exec("DROP TABLE IF EXISTS `$t`");
     }
     echo "Tabel lama dihapus.\n";

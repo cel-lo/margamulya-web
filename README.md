@@ -32,6 +32,7 @@ CMS ada di `/admin` dan tidak dihitung ke batas halaman. Isinya: dashboard, prof
 5. Buka http://localhost:8000 dan masuk ke http://localhost:8000/admin dengan `ADMIN_EMAIL` / `ADMIN_PASSWORD` dari `.env`.
 
 ## Deploy ke Vercel
+Langkah lengkap untuk tim ada di **[DEPLOY.md](DEPLOY.md)**. Ringkasnya:
 Vercel tidak menyediakan MySQL. Gunakan layanan MySQL cloud (pilih region Singapura agar dekat dengan fungsi Vercel `sin1`). Catatan: free tier Aiven for MySQL sudah ditutup untuk layanan baru sejak 6 November 2026.
 1. Buat database MySQL cloud, lalu jalankan `php database/install.php` dari laptop dengan `.env` yang mengarah ke database cloud tersebut.
 2. Push repo ini ke GitHub, lalu import di vercel.com. `vercel.json` sudah memakai runtime komunitas `vercel-php`.
