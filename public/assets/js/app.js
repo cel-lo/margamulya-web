@@ -10,7 +10,7 @@
   const onScroll = () => {
     const y = scrollY;
     header?.classList.toggle('scrolled', y > 24);
-    toTop?.classList.toggle('show', y > 600);
+    toTop?.classList.add('show');
   };
   addEventListener('scroll', onScroll, { passive: true });
   // Tinggi header asli -> --hh, dipakai elemen sticky (chips, sidebar) agar tidak ada celah

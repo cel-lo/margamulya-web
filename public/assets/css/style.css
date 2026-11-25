@@ -16,7 +16,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--hh, 128px) + 72px); }
-body { margin: 0; font-family: var(--font); color: var(--text); background: var(--cream); line-height: 1.6; -webkit-font-smoothing: antialiased; animation: page-in .6s var(--ease) both; }
+body { margin: 0; font-family: var(--font); color: var(--text); background: var(--cream); line-height: 1.6; -webkit-font-smoothing: antialiased; animation: page-in .6s var(--ease); }
 body.lock { overflow: hidden; }
 img { max-width: 100%; display: block; }
 [hidden] { display: none !important; }
@@ -35,7 +35,7 @@ button, input, select, textarea { font: inherit; }
 .skip:focus { left: 8px; }
 :focus-visible { outline: 3px solid var(--mint-4); outline-offset: 2px; border-radius: 6px; }
 
-@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
 ::view-transition-old(root) { animation: vt-out .25s ease both; }
 ::view-transition-new(root) { animation: vt-in .45s var(--ease) both; }
 @keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
@@ -525,8 +525,11 @@ em { font-style: normal; font-size: .62rem; font-weight: 700; text-transform: up
 .muted-light { color: var(--mint-3); }
 .footer-bottom { background: var(--green-dark); padding: 14px 0; font-size: .8rem; color: var(--mint-2); text-align: center; }
 .footer-bottom a { color: #fff; }
-.to-top { position: fixed; right: 20px; bottom: 20px; z-index: 40; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--green); color: #fff; font-size: 1.1rem; cursor: pointer; box-shadow: var(--shadow-lg); opacity: 0; transform: translateY(20px); transition: opacity .3s, transform .4s var(--ease); pointer-events: none; }
-.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+
+/* Tombol kembali ke atas: selalu tampil sejak halaman dibuka (tidak bergantung pada JS) */
+.to-top { position: fixed; right: 20px; bottom: 20px; z-index: 40; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--green); color: #fff; font-size: 1.1rem; cursor: pointer; box-shadow: var(--shadow-lg); transition: transform .3s var(--ease), background .3s; }
+.to-top:hover { transform: translateY(-3px); background: var(--green-dark); }
+.to-top:active { transform: scale(.94); }
 .empty-state { display: grid; justify-items: center; gap: 10px; padding: 40px 0; }
 
 /* ---------- Responsif ---------- */
