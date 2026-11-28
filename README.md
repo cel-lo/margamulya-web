@@ -1,64 +1,116 @@
 # Website Desa Marga Mulya
 
-Website resmi Desa Marga Mulya, Kecamatan Mauk, Kabupaten Tangerang, Banten, dengan CMS.
-Dibangun dengan **HTML, CSS, JavaScript, PHP 8.2+, dan MySQL**, tanpa framework, dan siap di-deploy ke **Vercel**.
+Website resmi Desa Marga Mulya, Kecamatan Mauk, Kabupaten Tangerang, Banten, lengkap dengan CMS untuk pengelola desa. Dibuat untuk EcoQuest Web Application di IIT Challenge 2026.
 
-## Halaman publik (8 dari batas 10)
-| URL | Halaman |
+Demo: https://margamulya-web.vercel.app
+
+## Isi website
+
+| Alamat | Halaman |
 |---|---|
-| `/` | Beranda: hero glassmorphism, berita, statistik, galeri, peta satelit, APBDes |
-| `/profil` | Profil: sejarah, visi misi, wilayah, struktur pemerintahan |
-| `/informasi` | Informasi Desa: data A–F sesuai struktur panitia + peta |
-| `/berita`, `/berita/{slug}` | Berita & pengumuman (filter, cari, halaman detail) |
-| `/galeri` | Galeri foto & video dengan lightbox |
-| `/kontak` | Kontak + formulir pesan |
-| `/lapor` | Lapor Darurat: kamera, watermark waktu & GPS, lacak tiket |
+| `/` | Beranda: sekilas info, agenda terdekat, berita terbaru, statistik penduduk, galeri, peta, ringkasan APBDes |
+| `/profil` | Sejarah, visi dan misi, wilayah, struktur pemerintahan |
+| `/informasi` | Data desa (bagian A sampai M), peta, APBDes |
+| `/berita`, `/berita/{slug}` | Berita dan pengumuman, dengan filter kategori dan pencarian |
+| `/galeri` | Foto dan video YouTube dengan lightbox |
+| `/kontak` | Alamat kantor desa dan formulir pesan |
+| `/lapor` | Lapor Darurat |
 
-CMS ada di `/admin` dan tidak dihitung ke batas halaman. Isinya: dashboard, profil & pengaturan, Data Desa (A–E), aparatur, berita, agenda, galeri, APBDes, titik peta, laporan warga, pesan, dan akun.
-**Semua konten diambil dari database**, tidak ada yang hardcoded.
+Total 8 halaman publik, di bawah batas 10 dari panitia. Halaman `/admin` tidak dihitung.
 
-## Menjalankan di lokal (XAMPP)
-1. Nyalakan MySQL dari XAMPP Control Panel.
-2. Salin `.env.example` menjadi `.env`, lalu isi `APP_SECRET` dan `ADMIN_PASSWORD`.
-3. Buat tabel & data awal:
+### Lapor Darurat
+
+Warga memotret masalah di sekitarnya langsung dari kamera ponsel, misalnya lampu jalan mati, jalan berlubang, genangan, pohon tumbang, atau sampah menumpuk. Foto diberi watermark waktu (WIB) dan koordinat GPS, lalu laporan mendapat kode lacak. Petugas desa memverifikasi laporan di CMS, mengubah statusnya, dan menambah catatan. Warga memantau perkembangannya dengan kode itu. Laporan yang sedang ditangani tampil di peta desa.
+
+### CMS (`/admin`)
+
+Dashboard, profil dan pengaturan, data desa, aparatur, berita, agenda, galeri, APBDes, titik peta, laporan warga, pesan masuk, dan akun. Semua konten di website diambil dari database, jadi pengelola mengubahnya lewat CMS tanpa menyentuh kode.
+
+## Teknologi
+
+- PHP 8.2 tanpa framework, HTML, CSS, dan JavaScript biasa
+- MySQL (di produksi memakai TiDB Cloud, yang kompatibel dengan MySQL)
+- Leaflet untuk peta, dengan citra satelit Esri
+- Vercel untuk hosting, memakai runtime komunitas [vercel-php](https://github.com/vercel-community/php)
+
+## Struktur folder
+
+```
+api/index.php        pintu masuk di Vercel
+router.php           pintu masuk untuk server PHP lokal
+app/
+  bootstrap.php      konfigurasi, koneksi database, sesi, fungsi bantu
+  routes.php         rute halaman publik dan API
+  admin.php          rute dan logika CMS
+  views/             tampilan publik, admin, dan potongan (partials)
+database/
+  schema.sql         14 tabel
+  seed.sql           data awal
+  install.php        membuat tabel, mengisi data, membuat akun admin
+public/assets/       CSS, JavaScript, logo
+vercel.json          pengaturan Vercel
+```
+
+## Menjalankan di komputer sendiri
+
+Kebutuhan: PHP 8.2 atau lebih baru dengan ekstensi `pdo_mysql`, dan MySQL atau MariaDB. XAMPP sudah cukup.
+
+1. Nyalakan MySQL (di XAMPP, tombol Start pada baris MySQL).
+2. Salin `.env.example` menjadi `.env`, lalu isi `APP_SECRET` dan `ADMIN_PASSWORD`. Untuk MySQL lokal, `DB_PORT=3306` dan `DB_SSL_CA` dikosongkan.
+3. Buat tabel dan data awal:
    ```
-   C:\xampp\php\php.exe database\install.php
+   php database/install.php
    ```
-   Gunakan `--fresh` untuk mengulang dari nol.
+   Perintah ini membuat database kalau belum ada. Jalankan dengan `--fresh` untuk menghapus semua tabel dan mengulang dari nol. Jangan pakai `--fresh` di database yang sudah berisi data.
 4. Jalankan server:
    ```
-   C:\xampp\php\php.exe -S localhost:8000 router.php
+   php -S localhost:8000 router.php
    ```
-5. Buka http://localhost:8000 dan masuk ke http://localhost:8000/admin dengan `ADMIN_EMAIL` / `ADMIN_PASSWORD` dari `.env`.
+5. Buka http://localhost:8000. Halaman admin ada di http://localhost:8000/admin, masuk dengan `ADMIN_EMAIL` dan `ADMIN_PASSWORD` dari `.env`.
+
+Di Windows dengan XAMPP, ganti `php` dengan `C:\xampp\php\php.exe`.
+
+## Variabel lingkungan
+
+| Nama | Keterangan |
+|---|---|
+| `APP_ENV` | `local` atau `production` |
+| `APP_URL` | Alamat situs, misalnya `http://localhost:8000` |
+| `APP_SECRET` | Teks acak minimal 32 karakter untuk menandatangani cookie login dan token formulir |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` | Koneksi database |
+| `DB_SSL_CA` | Lokasi sertifikat CA. Wajib untuk database cloud, kosongkan untuk MySQL lokal |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Akun admin yang dibuat oleh `install.php` |
+| `GOOGLE_MAPS_KEY` | Opsional. Kosong berarti peta memakai Leaflet dan citra Esri |
 
 ## Deploy ke Vercel
-Langkah lengkap untuk tim ada di **[DEPLOY.md](DEPLOY.md)**. Ringkasnya:
-Vercel tidak menyediakan MySQL. Gunakan layanan MySQL cloud (pilih region Singapura agar dekat dengan fungsi Vercel `sin1`). Catatan: free tier Aiven for MySQL sudah ditutup untuk layanan baru sejak 6 November 2026.
-1. Buat database MySQL cloud, lalu jalankan `php database/install.php` dari laptop dengan `.env` yang mengarah ke database cloud tersebut.
-2. Push repo ini ke GitHub, lalu import di vercel.com. `vercel.json` sudah memakai runtime komunitas `vercel-php`.
-   Cek versi terbarunya di https://github.com/vercel-community/php.
-3. Isi Environment Variables di Vercel:
-   - `APP_ENV=production`
-   - `APP_SECRET`
-   - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`
-   - `DB_SSL_CA=/etc/pki/tls/certs/ca-bundle.crt`
-   - `GOOGLE_MAPS_KEY` (opsional)
-4. Deploy.
 
-Catatan teknis:
-- Semua foto (berita, galeri, laporan) disimpan di tabel `media`, karena filesystem Vercel bersifat sementara. Foto laporan dikompres di browser (maks. 1600 px) agar di bawah batas upload 4,5 MB.
-- Login memakai cookie bertanda tangan HMAC, bukan session file, sehingga aman untuk serverless.
-- Kamera & GPS di halaman `/lapor` hanya berfungsi lewat HTTPS. Vercel otomatis memakai HTTPS; `localhost` juga diizinkan.
+Vercel tidak menyediakan MySQL, jadi database dibuat di layanan lain. Proyek ini memakai TiDB Cloud Starter (pilih jenis MySQL-compatible dan region Singapura, dekat dengan fungsi Vercel di `sin1`).
+
+1. Buat instance TiDB, lalu salin host, port (4000), user, dan password dari tombol Connect. Izinkan akses dari semua IP di pengaturan jaringan, karena alamat IP Vercel berubah-ubah.
+2. Di komputer sendiri, isi `.env` dengan data koneksi itu dan jalankan `php database/install.php` agar tabel dan data awal masuk ke TiDB. Pakai `DB_SSL_CA` yang menunjuk ke file sertifikat CA di komputermu.
+3. Push repo ke GitHub, lalu impor di vercel.com dengan Framework Preset **Other**.
+4. Isi Environment Variables di Vercel: `APP_ENV=production`, `APP_SECRET` (nilai baru), `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, dan `DB_SSL_CA=/etc/pki/tls/certs/ca-bundle.crt`.
+5. Klik Deploy.
+
+Langkah lebih rinci ada di `DEPLOY.md`.
+
+## Catatan teknis
+
+- Semua foto (berita, galeri, laporan) disimpan di tabel `media`, karena filesystem Vercel bersifat sementara. Foto laporan dikompres di browser sebelum diunggah. Batas body request di Vercel adalah 4,5 MB.
+- Login memakai cookie bertanda tangan HMAC, bukan session file, supaya cocok dengan lingkungan serverless.
+- Kamera dan GPS di `/lapor` hanya berfungsi lewat HTTPS. Vercel menyediakan HTTPS, dan `localhost` juga diizinkan browser.
+- Formulir memakai token CSRF, semua query memakai prepared statement, dan percobaan login dibatasi per alamat IP dan per email.
 
 ## Peta
-- **Tanpa API key:** Leaflet + citra satelit Esri (gratis) dengan mode miring “3D” berbasis CSS.
-- **Dengan `GOOGLE_MAPS_KEY`:** Google Maps satelit dengan kemiringan 45°. Butuh akun billing Google Cloud, tetapi ada kuota gratis bulanan. Tampilan 3D fotorealistik kemungkinan belum tersedia untuk wilayah Mauk.
+
+Tanpa API key, peta memakai Leaflet dengan citra satelit Esri dan mode miring berbasis CSS. Dengan `GOOGLE_MAPS_KEY`, peta memakai Google Maps satelit dengan kemiringan 45 derajat. Google Maps butuh akun penagihan Google Cloud, meski ada kuota gratis bulanan.
 
 ## Data
-Data dari sumber publik:
-- BPS Kecamatan Mauk Dalam Angka 2025: luas 6,14 km², penduduk 8.449 jiwa
-- Wikipedia: kode wilayah, 5 RW / 25 RT, 6 aparat desa
-- Google Maps: alamat & telepon kantor desa
 
-Selain itu masih **angka contoh** (`is_sample = 1`) dan diberi label “contoh” di website. Ganti lewat **CMS → Data Desa** setelah data resmi dari panitia tersedia.
-Logo yang dipakai adalah lambang Kabupaten Tangerang (`public/assets/img/logo.png`).
+Sebagian data diambil dari sumber publik:
+
+- BPS, Kecamatan Mauk Dalam Angka 2025: luas wilayah 6,14 km² dan penduduk 8.449 jiwa
+- Wikipedia: kode wilayah, 5 RW dan 25 RT, enam aparat desa
+- Google Maps: alamat dan telepon kantor desa
+
+Selebihnya adalah angka contoh dan ditandai `is_sample = 1`, dengan label "contoh" di website. Ganti lewat CMS, menu Data Desa. Logo yang dipakai sementara adalah lambang Kabupaten Tangerang (`public/assets/img/logo.png`).
