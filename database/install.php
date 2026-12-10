@@ -1,5 +1,5 @@
 <?php
-// Instalasi database: php database/install.php [--fresh]
+// Instalasi database: php database/install.php [--fresh] [--contoh]
 // Membuat tabel, mengisi data awal, dan membuat akun admin dari ADMIN_EMAIL / ADMIN_PASSWORD (.env)
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit('Jalankan lewat terminal.');
@@ -22,7 +22,7 @@ try {
 }
 
 if ($fresh) {
-    foreach (['throttle', 'report_logs', 'reports', 'messages', 'apbdes', 'places', 'gallery', 'agenda', 'posts', 'data_items', 'aparatur', 'media', 'users', 'settings'] as $t) {
+    foreach (['businesses', 'throttle', 'report_logs', 'reports', 'messages', 'apbdes', 'places', 'gallery', 'agenda', 'posts', 'data_items', 'aparatur', 'media', 'users', 'settings'] as $t) {
         db()->exec("DROP TABLE IF EXISTS `$t`");
     }
     echo "Tabel lama dihapus.\n";
@@ -46,6 +46,20 @@ if ((int)val('SELECT COUNT(*) FROM settings') === 0) {
     echo "Data awal Desa Marga Mulya dimasukkan.\n";
 } else {
     echo "Data sudah ada, seed dilewati (pakai --fresh untuk mengulang).\n";
+}
+
+// Migrasi (database/migrate_*.sql) selalu dijalankan; tiap file aman diulang (idempoten)
+$migrations = glob(__DIR__ . '/migrate_*.sql') ?: [];
+sort($migrations);
+foreach ($migrations as $m) {
+    run_sql_file($m);
+    echo 'Migrasi ' . basename($m) . " dijalankan.\n";
+}
+
+// Data contoh aparatur & batas wilayah: HANYA dengan --contoh, dan hanya mengganti baris yang masih placeholder
+if (in_array('--contoh', $argv, true)) {
+    run_sql_file(__DIR__ . '/update_contoh.sql');
+    echo "Data contoh (aparatur & batas wilayah) diisi pada baris yang masih placeholder.\n";
 }
 
 $email = env('ADMIN_EMAIL', 'admin@margamulya.desa.id');

@@ -120,6 +120,32 @@ function num(mixed $n, int $dec = 0): string
 }
 function rupiah(mixed $n): string { return 'Rp ' . number_format((float)$n, 0, ',', '.'); }
 
+// true bila salah satu nilai yang ditampilkan masih data contoh (ditandai "(contoh)")
+function has_contoh(array $values): bool
+{
+    foreach ($values as $v) if (is_string($v) && str_contains($v, '(contoh)')) return true;
+    return false;
+}
+
+// Nomor WhatsApp Indonesia → format 628xxxxxxxxx. Kosong tetap kosong; selain nomor Indonesia ditolak.
+function normalize_wa(string $raw): string
+{
+    $s = preg_replace('/[\s\-.()]/', '', trim($raw));
+    if ($s === '') return '';
+    if (str_starts_with($s, '+')) $s = substr($s, 1);
+    if (str_starts_with($s, '08')) $s = '62' . substr($s, 1);
+    if (!preg_match('/^628\d{7,11}$/', $s)) {
+        throw new RuntimeException('Nomor WhatsApp harus nomor HP Indonesia, misalnya 0812 3456 7890 atau +62 812 3456 7890.');
+    }
+    return $s;
+}
+
+// Tautan wa.me dengan pesan yang sudah terisi (pesan di-encode untuk URL)
+function wa_link(string $wa, string $pesan): string
+{
+    return 'https://wa.me/' . rawurlencode($wa) . '?text=' . rawurlencode($pesan);
+}
+
 function slugify(string $s): string
 {
     $s = strtolower(trim(preg_replace('/[^A-Za-z0-9]+/', '-', $s), '-'));

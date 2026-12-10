@@ -2,7 +2,7 @@
 $menu = [
     'dashboard' => ['/admin', 'Dashboard'], 'profil' => ['/admin/profil', 'Profil & Pengaturan'], 'data' => ['/admin/data', 'Data Desa'],
     'aparatur' => ['/admin/aparatur', 'Aparatur Desa'], 'berita' => ['/admin/berita', 'Berita & Pengumuman'], 'agenda' => ['/admin/agenda', 'Agenda'],
-    'galeri' => ['/admin/galeri', 'Galeri'], 'apbdes' => ['/admin/apbdes', 'APBDes'], 'tempat' => ['/admin/tempat', 'Titik Peta'],
+    'galeri' => ['/admin/galeri', 'Galeri'], 'umkm' => ['/admin/umkm', 'UMKM'], 'apbdes' => ['/admin/apbdes', 'APBDes'], 'tempat' => ['/admin/tempat', 'Titik Peta'],
     'laporan' => ['/admin/laporan', 'Laporan Warga'], 'pesan' => ['/admin/pesan', 'Pesan Masuk'], 'akun' => ['/admin/akun', 'Akun Saya'],
 ];
 $badge = ['laporan' => (int)val("SELECT COUNT(*) FROM reports WHERE status='baru'"), 'pesan' => (int)val('SELECT COUNT(*) FROM messages WHERE is_read=0')];

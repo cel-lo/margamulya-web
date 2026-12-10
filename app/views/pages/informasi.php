@@ -58,6 +58,7 @@ $sekolah = prefixed($E, 'sekolah');
       <div class="grid-4 batas">
         <?php foreach ($A['batas'] ?? [] as $k => $b): ?><div class="mini" data-reveal style="--i:<?= $k ?>"><small>Batas <?= e($b['label']) ?></small><b><?= e($b['text_value'] ?: '-') ?></b></div><?php endforeach; ?>
       </div>
+      <?php partial('contoh_note', ['values' => array_column($A['batas'] ?? [], 'text_value')]); ?>
       <h3>Luas wilayah menurut penggunaan (total <?= num(array_sum(array_column($A['lahan'] ?? [], 'value'))) ?> ha)</h3>
       <?php partial('bars', ['items' => $A['lahan'] ?? []]); ?>
     </div>
@@ -194,6 +195,7 @@ $sekolah = prefixed($E, 'sekolah');
         <div class="grid-2"><?php tiles($M['umkm'] ?? []); ?></div>
         <h3 class="mt">Produk unggulan</h3>
         <div class="stack-sm"><?php notes($M['produk'] ?? []); ?></div>
+        <p class="mt"><a class="btn btn-primary" href="<?= url('/umkm') ?>">Lihat direktori UMKM & beli produk →</a></p>
       </div>
     </div>
 

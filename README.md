@@ -12,11 +12,12 @@ Demo: https://margamulya-web.vercel.app
 | `/profil` | Sejarah, visi dan misi, wilayah, struktur pemerintahan |
 | `/informasi` | Data desa (bagian A sampai M), peta, APBDes |
 | `/berita`, `/berita/{slug}` | Berita dan pengumuman, dengan filter kategori dan pencarian |
+| `/umkm` | Direktori UMKM: produk, pemilik, harga, filter kategori, tombol beli via WhatsApp |
 | `/galeri` | Foto dan video YouTube dengan lightbox |
 | `/kontak` | Alamat kantor desa dan formulir pesan |
 | `/lapor` | Lapor Darurat |
 
-Total 8 halaman publik, di bawah batas 10 dari panitia. Halaman `/admin` tidak dihitung.
+Total 9 halaman publik, di bawah batas 10 dari panitia. Halaman `/admin` tidak dihitung.
 
 ### Lapor Darurat
 
@@ -24,7 +25,7 @@ Warga memotret masalah di sekitarnya langsung dari kamera ponsel, misalnya lampu
 
 ### CMS (`/admin`)
 
-Dashboard, profil dan pengaturan, data desa, aparatur, berita, agenda, galeri, APBDes, titik peta, laporan warga, pesan masuk, dan akun. Semua konten di website diambil dari database, jadi pengelola mengubahnya lewat CMS tanpa menyentuh kode.
+Dashboard, profil dan pengaturan, data desa, aparatur, berita, agenda, galeri, UMKM, APBDes, titik peta, laporan warga, pesan masuk, dan akun. Semua konten di website diambil dari database, jadi pengelola mengubahnya lewat CMS tanpa menyentuh kode.
 
 ## Teknologi
 
@@ -61,7 +62,7 @@ Kebutuhan: PHP 8.2 atau lebih baru dengan ekstensi `pdo_mysql`, dan MySQL atau M
    ```
    php database/install.php
    ```
-   Perintah ini membuat database kalau belum ada. Jalankan dengan `--fresh` untuk menghapus semua tabel dan mengulang dari nol. Jangan pakai `--fresh` di database yang sudah berisi data.
+   Perintah ini membuat database kalau belum ada, lalu menjalankan semua file `database/migrate_*.sql` (aman diulang). Di database yang sudah berisi data, cukup jalankan perintah yang sama untuk menambah tabel baru seperti `businesses` (UMKM). Tambahkan `--contoh` untuk mengisi nama aparatur dan batas wilayah dengan data contoh bertanda "(contoh)"; hanya baris yang masih berisi placeholder yang diganti, jadi data yang sudah diedit di CMS aman. Jalankan dengan `--fresh` untuk menghapus semua tabel dan mengulang dari nol. Jangan pakai `--fresh` di database yang sudah berisi data.
 4. Jalankan server:
    ```
    php -S localhost:8000 router.php

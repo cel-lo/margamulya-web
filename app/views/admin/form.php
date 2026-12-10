@@ -5,6 +5,7 @@
   <?php foreach ($cfg['fields'] as $f => $def):
     [$label, $type, $req] = $def;
     $v = $item[$f] ?? ($type === 'datetime' ? date('Y-m-d H:i') : ($type === 'number' && $f === 'tahun' ? date('Y') : ''));
+    $max = isset($def['max']) ? ' maxlength="' . (int)$def['max'] . '"' : '';
   ?>
     <?php if ($type === 'image'): ?>
       <div class="field">
@@ -21,12 +22,13 @@
         <?php if ($type === 'select'): ?>
           <select name="<?= e($f) ?>" <?= $req ? 'required' : '' ?>><?php foreach ($def[3] as $ov => $ol): ?><option value="<?= e($ov) ?>" <?= (string)$v === (string)$ov ? 'selected' : '' ?>><?= e($ol) ?></option><?php endforeach; ?></select>
         <?php elseif ($type === 'textarea' || $type === 'textarea-lg'): ?>
-          <textarea name="<?= e($f) ?>" rows="<?= $type === 'textarea-lg' ? 14 : 3 ?>" <?= $req ? 'required' : '' ?>><?= e($v) ?></textarea>
+          <textarea name="<?= e($f) ?>" rows="<?= $type === 'textarea-lg' ? 14 : 3 ?>" <?= $req ? 'required' : '' ?><?= $max ?>><?= e($v) ?></textarea>
         <?php else:
-          $html = ['number' => 'number', 'date' => 'date', 'datetime' => 'datetime-local', 'url' => 'url'][$type] ?? 'text';
+          $html = ['number' => 'number', 'date' => 'date', 'datetime' => 'datetime-local', 'url' => 'url', 'wa' => 'tel', 'rupiah' => 'number'][$type] ?? 'text';
           if ($type === 'datetime' && $v) $v = date('Y-m-d\TH:i', strtotime((string)$v));
+          $extra = ['number' => 'step="any"', 'rupiah' => 'min="0" step="1" inputmode="numeric"', 'wa' => 'inputmode="tel" autocomplete="off" placeholder="0812 3456 7890" maxlength="20"'][$type] ?? '';
         ?>
-          <input type="<?= $html ?>" name="<?= e($f) ?>" value="<?= e($v) ?>" <?= $req ? 'required' : '' ?> <?= $type === 'number' ? 'step="any"' : '' ?>>
+          <input type="<?= $html ?>" name="<?= e($f) ?>" value="<?= e($v) ?>" <?= $req ? 'required' : '' ?> <?= $extra ?><?= $max ?>>
         <?php endif; ?>
       </label>
     <?php endif; ?>

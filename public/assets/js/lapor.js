@@ -129,7 +129,7 @@
       if (!data.ok) throw new Error(data.error || 'Gagal mengirim laporan.');
       stream && stream.getTracks().forEach((t) => t.stop());
       $('okKode').textContent = data.kode;
-      $('okTrack').href = `${window.MM.base}/lapor?kode=${encodeURIComponent(data.kode)}`;
+      $('okTrack').href = `${window.MM.base}/lapor?kode=${encodeURIComponent(data.kode)}#lacak`;
       window.MMui.openModal($('laporOk'));
     } catch (e) {
       showErr(e.message || 'Koneksi bermasalah, coba lagi.');

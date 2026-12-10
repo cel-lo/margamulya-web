@@ -40,6 +40,7 @@ ksort($rowsByLevel);
             <div class="mini"><small>Batas <?= e($b['label']) ?></small><b><?= e($b['text_value'] ?: '-') ?></b></div>
           <?php endforeach; ?>
         </div>
+        <?php partial('contoh_note', ['values' => array_column($geo['batas'] ?? [], 'text_value')]); ?>
         <p class="accent-line"><?= e(setting('rw')) ?> RW • <?= e(setting('rt')) ?> RT • Kode wilayah <?= e(setting('kode_wilayah')) ?> • Kode pos <?= e(setting('kode_pos')) ?></p>
       </div>
       <iframe class="split-map" title="Lokasi Kantor Desa" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
@@ -61,6 +62,7 @@ ksort($rowsByLevel);
           </div>
         <?php endforeach; ?>
       </div>
+      <?php partial('contoh_note', ['values' => array_column($aparatur, 'nama')]); ?>
     </div>
   </div>
 </section>

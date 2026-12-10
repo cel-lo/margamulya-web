@@ -42,6 +42,25 @@ function admin_resources(): array
                 'foto_id' => ['Foto (opsional — kosongkan untuk ikon siluet)', 'image', false],
             ],
         ],
+        'umkm' => [
+            'table' => 'businesses', 'title' => 'UMKM', 'order' => 'urutan, id',
+            'list' => ['nama_usaha' => 'Nama usaha', 'pemilik' => 'Pemilik', 'kategori' => 'Kategori', 'harga' => 'Harga', 'status' => 'Status', 'is_sample' => 'Contoh?'],
+            'fields' => [
+                'nama_usaha' => ['Nama usaha', 'text', true, 'max' => 120],
+                'pemilik' => ['Nama pemilik / kelompok', 'text', true, 'max' => 100],
+                'kategori' => ['Kategori', 'select', true, array_combine(UMKM_KATEGORI, UMKM_KATEGORI)],
+                'produk' => ['Produk utama', 'text', true, 'max' => 120],
+                'deskripsi' => ['Deskripsi singkat', 'textarea', false, 'max' => 500],
+                'harga' => ['Harga (Rp, angka saja tanpa titik)', 'rupiah', true],
+                'satuan' => ['Satuan harga (mis. per kg, per bungkus 250 g)', 'text', false, 'max' => 40],
+                'whatsapp' => ['Nomor WhatsApp penjual (08xx atau +628xx; kosongkan bila belum ada)', 'wa', false],
+                'alamat' => ['Alamat / lokasi usaha', 'text', false, 'max' => 160],
+                'foto_id' => ['Foto produk', 'image', false],
+                'status' => ['Status', 'select', true, ['terbit' => 'Terbit', 'draf' => 'Draf']],
+                'is_sample' => ['Data contoh (tombol WhatsApp diganti "Nomor contoh")', 'checkbox', false],
+                'urutan' => ['Urutan tampil (angka kecil tampil lebih dulu)', 'number', false],
+            ],
+        ],
         'apbdes' => [
             'table' => 'apbdes', 'title' => 'APBDes', 'order' => 'tahun DESC, id',
             'list' => ['tahun' => 'Tahun', 'jenis' => 'Jenis', 'anggaran' => 'Anggaran', 'realisasi' => 'Realisasi', 'is_sample' => 'Contoh?'],
@@ -70,6 +89,8 @@ const SETTING_FIELDS = [
     'penduduk_total' => ['Jumlah penduduk', 'text'], 'penduduk_sumber' => ['Sumber data penduduk', 'text'], 'rw' => ['Jumlah RW', 'text'], 'rt' => ['Jumlah RT', 'text'],
     'ticker' => ['Teks berjalan (sekilas info)', 'text'], 'sejarah' => ['Sejarah desa', 'textarea-lg'], 'visi' => ['Visi', 'textarea'],
     'misi' => ['Misi (satu baris = satu misi)', 'textarea'], 'data_catatan' => ['Catatan data', 'text'],
+    'potensi_pantai' => ['Potensi Desa: teks kartu "Pesisir & Pantai"', 'text'], 'potensi_tambak' => ['Potensi Desa: teks kartu "Tambak & Empang"', 'text'],
+    'potensi_olahan' => ['Potensi Desa: teks kartu "Olahan Hasil Laut" (tulis "(contoh)" bila belum resmi)', 'text'], 'potensi_umkm' => ['Potensi Desa: teks kartu "UMKM Warga"', 'text'],
 ];
 
 const REPORT_STATUS = ['baru' => 'Baru', 'diverifikasi' => 'Diverifikasi', 'diproses' => 'Diproses', 'selesai' => 'Selesai', 'ditolak' => 'Ditolak / spam'];
@@ -201,6 +222,16 @@ function admin_crud_save(array $cfg, ?int $id, array $old): void
         }
         $v = $type === 'checkbox' ? (empty($_POST[$f]) ? 0 : 1) : trim((string)($_POST[$f] ?? ''));
         if ($req && $v === '') throw new RuntimeException("Kolom \"$label\" wajib diisi.");
+        if ($type === 'number' && !$req && $v === '') continue; // kolom angka opsional: pakai nilai bawaan database
+        if (isset($cfg['fields'][$f]['max']) && mb_strlen((string)$v) > $cfg['fields'][$f]['max']) {
+            throw new RuntimeException("Kolom \"$label\" maksimal {$cfg['fields'][$f]['max']} karakter.");
+        }
+        if ($type === 'wa') $v = normalize_wa((string)$v);
+        if ($type === 'rupiah') {
+            $v = str_replace(' ', '', (string)$v);
+            if (preg_match('/^\d{1,3}(\.\d{3})+$/', $v)) $v = str_replace('.', '', $v); // titik pemisah ribuan: 15.000
+            if (!ctype_digit($v) || strlen($v) > 12) throw new RuntimeException("Kolom \"$label\" harus angka rupiah utuh, misalnya 25000.");
+        }
         if ($type === 'number' && $v !== '' && !is_numeric($v)) throw new RuntimeException("Kolom \"$label\" harus berupa angka.");
         if ($type === 'select' && !isset($cfg['fields'][$f][3][$v])) throw new RuntimeException("Pilihan \"$label\" tidak valid.");
         if ($type === 'datetime') $v = str_replace('T', ' ', $v);
@@ -299,14 +330,28 @@ function admin_laporan(string $method, array $parts): void
     if ($id) {
         $r = row('SELECT * FROM reports WHERE id = ?', [$id]);
         if (!$r) { not_found(); return; }
+        $err = ''; $old = [];
         if ($method === 'POST') {
             $st = isset(REPORT_STATUS[$_POST['status'] ?? '']) ? $_POST['status'] : $r['status'];
-            $cat = mb_substr(trim((string)($_POST['catatan'] ?? '')), 0, 255);
-            q('UPDATE reports SET status = ?, petugas = ?, catatan = ? WHERE id = ?', [$st, mb_substr(trim((string)($_POST['petugas'] ?? '')), 0, 80), $cat, $id]);
-            if ($st !== $r['status'] || $cat !== '') q('INSERT INTO report_logs (report_id, status, catatan) VALUES (?,?,?)', [$id, $st, $cat]);
-            redirect("/admin/laporan/$id?ok=simpan");
+            $petugas = trim((string)($_POST['petugas'] ?? ''));
+            $cat = trim((string)($_POST['catatan'] ?? ''));
+            $berubah = $st !== $r['status'];
+            $old = ['status' => $st, 'petugas' => $petugas, 'catatan' => $cat];
+            // catatan disimpan di report_logs.catatan VARCHAR(255): tolak, jangan dipotong diam-diam
+            if (mb_strlen($cat) > 255) $err = 'Balasan untuk warga maksimal 255 karakter (sekarang ' . mb_strlen($cat) . ').';
+            elseif (mb_strlen($petugas) > 80) $err = 'Nama petugas maksimal 80 karakter.';
+            elseif ($berubah && $petugas === '') $err = 'Isi nama petugas yang menangani sebelum mengubah status.';
+            elseif ($berubah && in_array($st, ['selesai', 'ditolak'], true) && mb_strlen($cat) < 10) {
+                $err = 'Status "' . REPORT_STATUS[$st] . '" wajib disertai balasan untuk warga, minimal 10 karakter.';
+            }
+            if ($err === '') {
+                // balasan lama tidak ditimpa bila kolom balasan dikosongkan
+                q('UPDATE reports SET status = ?, petugas = ?, catatan = IF(? = \'\', catatan, ?) WHERE id = ?', [$st, $petugas, $cat, $cat, $id]);
+                if ($berubah || $cat !== '') q('INSERT INTO report_logs (report_id, status, catatan) VALUES (?,?,?)', [$id, $st, $cat]);
+                redirect("/admin/laporan/$id?ok=simpan");
+            }
         }
-        admin_render('laporan_detail', ['title' => 'Laporan ' . $r['kode'], 'nav' => 'laporan', 'r' => $r,
+        admin_render('laporan_detail', ['title' => 'Laporan ' . $r['kode'], 'nav' => 'laporan', 'r' => $r, 'err' => $err, 'old' => $old,
             'logs' => rows('SELECT * FROM report_logs WHERE report_id = ? ORDER BY id', [$id])]);
         return;
     }

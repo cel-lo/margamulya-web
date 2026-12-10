@@ -5,6 +5,7 @@ $menu = [
     'home' => ['/', 'Beranda'],
     'profil' => ['/profil', 'Profil Desa'],
     'informasi' => ['/informasi', 'Informasi Desa'],
+    'umkm' => ['/umkm', 'UMKM'],
     'berita' => ['/berita', 'Berita'],
     'galeri' => ['/galeri', 'Galeri'],
     'kontak' => ['/kontak', 'Kontak'],

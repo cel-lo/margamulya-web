@@ -16,7 +16,7 @@
               if ($type === 'select') $v = $cfg['fields'][$col][3][$v] ?? $v;
               elseif ($type === 'checkbox') $v = $v ? 'Ya' : 'Tidak';
               elseif ($type === 'datetime' || $type === 'date') $v = tgl($v);
-              elseif (in_array($col, ['anggaran', 'realisasi'], true)) $v = rupiah($v);
+              elseif ($type === 'rupiah' || in_array($col, ['anggaran', 'realisasi'], true)) $v = rupiah($v);
             ?><td><?= e($v) ?></td><?php endforeach; ?>
             <td class="right nowrap">
               <a class="btn btn-soft btn-sm" href="<?= url('/admin/' . $key . '/' . $row['id']) ?>">Ubah</a>

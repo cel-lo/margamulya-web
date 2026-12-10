@@ -16,15 +16,34 @@
     </dl>
   </div>
   <div class="stack">
-    <form class="card form" method="post" action="<?= url('/admin/laporan/' . $r['id']) ?>">
+    <?php $selSt = $old['status'] ?? $r['status']; ?>
+    <form class="card form" id="tlForm" method="post" action="<?= url('/admin/laporan/' . $r['id']) ?>" data-status-awal="<?= e($r['status']) ?>">
       <?= csrf_field() ?>
       <h2>Tindak lanjut</h2>
-      <label class="field"><span>Status</span><select name="status"><?php foreach (REPORT_STATUS as $k => $l): ?><option value="<?= $k ?>" <?= $r['status'] === $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></label>
-      <label class="field"><span>Ditugaskan ke</span><input name="petugas" value="<?= e($r['petugas']) ?>" placeholder="mis. Kasi Pemerintahan" list="petugas"></label>
+      <?php if (!empty($err)): ?><div class="alert err" role="alert"><?= e($err) ?></div><?php endif; ?>
+      <label class="field"><span>Status</span><select name="status" id="tlStatus"><?php foreach (REPORT_STATUS as $k => $l): ?><option value="<?= $k ?>" <?= $selSt === $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select></label>
+      <label class="field"><span>Petugas yang menangani <em id="tlPetugasReq" class="req-hint" hidden>wajib bila status diubah</em></span><input name="petugas" id="tlPetugas" maxlength="80" value="<?= e($old['petugas'] ?? $r['petugas']) ?>" placeholder="mis. Kasi Pemerintahan" list="petugas"></label>
       <datalist id="petugas"><?php foreach (rows('SELECT jabatan FROM aparatur ORDER BY baris, urutan') as $a): ?><option value="<?= e($a['jabatan']) ?>"><?php endforeach; ?></datalist>
-      <label class="field"><span>Catatan (tampil di pelacakan publik)</span><textarea name="catatan" rows="3" maxlength="255"></textarea></label>
+      <label class="field"><span>Balasan untuk warga (tampil di halaman Lacak Laporan) <em id="tlCatReq" class="req-hint" hidden>wajib, min. 10 karakter</em></span>
+        <textarea name="catatan" id="tlCatatan" rows="4" maxlength="255" placeholder="mis. Lampu PJU sudah diganti petugas pada 10 Des 2026. Terima kasih atas laporannya."><?= e($old['catatan'] ?? '') ?></textarea>
+        <small class="counter"><span id="tlCount">0</span>/255 karakter • Jangan tulis data pribadi pelapor.</small>
+      </label>
+      <?php if (!empty($r['catatan'])): ?><p class="muted small-note">Balasan yang tampil sekarang: “<?= e($r['catatan']) ?>”. Kosongkan kolom di atas untuk tetap memakai balasan ini.</p><?php endif; ?>
       <button class="btn btn-primary btn-block">Simpan & Catat Riwayat</button>
     </form>
+    <script>
+      (() => {
+        const f = document.getElementById('tlForm'), st = document.getElementById('tlStatus'), pt = document.getElementById('tlPetugas'),
+              ct = document.getElementById('tlCatatan'), cnt = document.getElementById('tlCount');
+        const sync = () => {
+          const berubah = st.value !== f.dataset.statusAwal, akhir = berubah && (st.value === 'selesai' || st.value === 'ditolak');
+          pt.required = berubah; document.getElementById('tlPetugasReq').hidden = !berubah;
+          ct.required = akhir; ct.minLength = akhir ? 10 : 0; document.getElementById('tlCatReq').hidden = !akhir;
+          cnt.textContent = ct.value.length;
+        };
+        st.addEventListener('change', sync); ct.addEventListener('input', sync); sync();
+      })();
+    </script>
     <div class="card">
       <h2>Riwayat</h2>
       <ol class="timeline">

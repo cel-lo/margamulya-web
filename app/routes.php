@@ -19,6 +19,7 @@ function dispatch(string $method, string $path): void
         case $path === '/berita':           page_berita(); return;
         case (bool)preg_match('#^/berita/([a-z0-9-]+)$#', $path, $m): page_artikel($m[1]); return;
         case $path === '/galeri':           page_galeri(); return;
+        case $path === '/umkm':             page_umkm(); return;
         case $path === '/kontak':           $method === 'POST' ? kontak_kirim() : page_kontak(); return;
         case $path === '/lapor':            $method === 'POST' ? lapor_kirim() : page_lapor(); return;
         case (bool)preg_match('#^/media/(\d+)$#', $path, $m): serve_media((int)$m[1]); return;
@@ -45,11 +46,31 @@ function page_home(): void
         'pengumuman' => row("SELECT * FROM posts WHERE status='terbit' AND category='pengumuman' ORDER BY published_at DESC LIMIT 1"),
         'agenda' => rows('SELECT * FROM agenda WHERE tanggal >= CURDATE() ORDER BY tanggal LIMIT 4'),
         'aparatur' => rows('SELECT * FROM aparatur ORDER BY baris, urutan, id LIMIT 4'),
+        'potensi' => potensi_cards(),
         'galeri' => rows("SELECT * FROM gallery WHERE tipe='foto' ORDER BY id DESC LIMIT 5"),
         'penduduk' => data_section('C')['penduduk'] ?? [],
         'apbdes' => rows('SELECT * FROM apbdes WHERE tahun = (SELECT MAX(tahun) FROM apbdes) ORDER BY id'),
         'laporan_aktif' => (int)val("SELECT COUNT(*) FROM reports WHERE status IN ('diverifikasi','diproses')"),
     ]);
+}
+
+// Kartu "Potensi Desa": foto = foto galeri terbaru yang judulnya memuat kata kunci; teks dari settings (CMS)
+const POTENSI_CARDS = [
+    ['Pesisir & Pantai', '/informasi#wisata', 'potensi_pantai', 'Pantai'],
+    ['Tambak & Empang', '/informasi#pertanian', 'potensi_tambak', 'Tambak'],
+    ['Olahan Hasil Laut', '/umkm', 'potensi_olahan', 'Hasil Laut'],
+    ['UMKM Warga', '/umkm', 'potensi_umkm', 'UMKM'],
+];
+
+function potensi_cards(): array
+{
+    $out = [];
+    foreach (POTENSI_CARDS as [$judul, $href, $key, $kata]) {
+        $foto = row("SELECT media_id, judul FROM gallery WHERE tipe = 'foto' AND media_id IS NOT NULL AND judul LIKE ? ORDER BY id DESC LIMIT 1", ['%' . $kata . '%']);
+        $out[] = ['judul' => $judul, 'href' => $href, 'teks' => setting($key), 'kata' => $kata,
+            'media_id' => $foto ? (int)$foto['media_id'] : null, 'foto_judul' => $foto['judul'] ?? ''];
+    }
+    return $out;
 }
 
 function page_profil(): void
@@ -125,6 +146,22 @@ function page_galeri(): void
     ]);
 }
 
+const UMKM_KATEGORI = ['Olahan hasil laut', 'Hasil tambak', 'Makanan & minuman', 'Kerajinan', 'Dagang & jasa'];
+
+function page_umkm(): void
+{
+    $kat = in_array($_GET['kategori'] ?? '', UMKM_KATEGORI, true) ? $_GET['kategori'] : '';
+    render('pages/umkm', [
+        'title' => 'UMKM Desa',
+        'nav' => 'umkm',
+        'kat' => $kat,
+        'items' => $kat !== ''
+            ? rows("SELECT * FROM businesses WHERE status='terbit' AND kategori = ? ORDER BY urutan, id", [$kat])
+            : rows("SELECT * FROM businesses WHERE status='terbit' ORDER BY urutan, id"),
+        'jumlah' => array_column(rows("SELECT kategori, COUNT(*) n FROM businesses WHERE status='terbit' GROUP BY kategori"), 'n', 'kategori'),
+    ]);
+}
+
 function page_kontak(string $ok = '', string $err = ''): void
 {
     render('pages/kontak', ['title' => 'Kontak', 'nav' => 'kontak', 'ok' => $ok ?: ($_GET['ok'] ?? ''), 'err' => $err]);
@@ -147,16 +184,25 @@ function kontak_kirim(): void
 
 function page_lapor(): void
 {
-    $kode = strtoupper(trim((string)($_GET['kode'] ?? '')));
-    $lacak = null; $logs = [];
+    $kode = mb_substr(strtoupper(trim((string)($_GET['kode'] ?? ''))), 0, 20);
+    $lacak = null; $logs = []; $balasan = '';
     if ($kode !== '') {
-        $lacak = row('SELECT id, kode, kategori, rw, rt, status, petugas, server_time FROM reports WHERE kode = ?', [$kode]);
-        if ($lacak) $logs = rows('SELECT status, catatan, created_at FROM report_logs WHERE report_id = ? ORDER BY id', [$lacak['id']]);
+        // hanya kolom publik: kontak, ip_hash, keterangan, koordinat, dan foto tidak pernah diambil di sini
+        $lacak = row('SELECT id, kode, kategori, rw, rt, status, petugas, catatan, server_time FROM reports WHERE kode = ?', [$kode]);
+        if ($lacak) {
+            $logs = rows('SELECT id, status, catatan, created_at FROM report_logs WHERE report_id = ? ORDER BY id', [$lacak['id']]);
+            // balasan desa: catatan terakhir di laporan, atau catatan riwayat terakhir selain log otomatis pertama
+            $balasan = trim((string)$lacak['catatan']);
+            if ($balasan === '') {
+                foreach (array_reverse(array_slice($logs, 1)) as $l) if (trim($l['catatan']) !== '') { $balasan = trim($l['catatan']); break; }
+            }
+            unset($lacak['id'], $lacak['catatan']);
+        }
     }
     render('pages/lapor', [
         'title' => 'Lapor Darurat',
         'nav' => 'lapor',
-        'kode' => $kode, 'lacak' => $lacak, 'logs' => $logs,
+        'kode' => $kode, 'lacak' => $lacak, 'logs' => $logs, 'balasan' => $balasan,
         'terbaru' => rows("SELECT kategori, rw, rt, status, server_time FROM reports WHERE status <> 'ditolak' ORDER BY server_time DESC LIMIT 4"),
     ]);
 }

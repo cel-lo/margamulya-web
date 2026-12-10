@@ -26,9 +26,9 @@
     <?php endforeach; ?>
   </div>
 </div>
-<div class="card mt">
+<div class="card">
   <div class="card-head"><h2>Berita Terbaru</h2><a class="btn btn-primary btn-sm" href="<?= url('/admin/berita/baru') ?>">+ Tambah Berita</a></div>
-  <table class="table left"><thead><tr><th>Judul</th><th>Kategori</th><th>Status</th><th>Tanggal</th></tr></thead><tbody>
+  <div class="table-wrap"><table class="table left"><thead><tr><th>Judul</th><th>Kategori</th><th>Status</th><th>Tanggal</th></tr></thead><tbody>
     <?php foreach ($posts as $p): ?><tr><td><a href="<?= url('/admin/berita/' . $p['id']) ?>"><?= e($p['title']) ?></a></td><td><?= e(ucfirst($p['category'])) ?></td><td><span class="status <?= $p['status'] === 'terbit' ? 's-selesai' : 's-baru' ?>"><?= e(ucfirst($p['status'])) ?></span></td><td><?= e(tgl($p['published_at'])) ?></td></tr><?php endforeach; ?>
-  </tbody></table>
+  </tbody></table></div>
 </div>

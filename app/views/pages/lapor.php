@@ -71,16 +71,53 @@ $steps = [['Pilih kategori', 'Jenis masalah yang ditemukan'], ['Ambil foto', 'Wa
       <aside class="side">
         <div class="card emergency" data-reveal><b>112</b><p>Kebakaran, kecelakaan, atau darurat jiwa? Jangan menunggu — langsung telepon <strong>112</strong> (gratis).</p></div>
 
-        <form class="card side-card" action="<?= url('/lapor') ?>" data-reveal style="--i:1">
+        <form class="card side-card" id="lacak" action="<?= url('/lapor') ?>#lacak" data-reveal style="--i:1">
           <h3>Lacak Laporan</h3>
-          <div class="inline-form"><input name="kode" value="<?= e($kode) ?>" placeholder="MM-2611-0042" aria-label="Kode tiket"><button class="btn btn-primary btn-sm">Cek</button></div>
-          <?php if ($kode !== '' && !$lacak): ?><p class="alert err">Kode tiket tidak ditemukan.</p><?php endif; ?>
-          <?php if ($lacak): ?>
-            <div class="track">
-              <p><b><?= e($lacak['kode']) ?></b> • <?= e($lacak['kategori']) ?><br><small>RW <?= e($lacak['rw'] ?: '-') ?> / RT <?= e($lacak['rt'] ?: '-') ?></small></p>
+          <label class="sr-only" for="kodeLacak">Kode tiket</label>
+          <div class="inline-form"><input id="kodeLacak" name="kode" value="<?= e($kode) ?>" placeholder="MM-2612-AB12CD" maxlength="20" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="kodeHint"><button class="btn btn-primary btn-sm">Cek</button></div>
+          <small class="track-hint" id="kodeHint">Format kode: MM-TTBB-XXXXXX, tertera setelah laporan terkirim.</small>
+          <?php if ($kode !== '' && !$lacak): ?><p class="alert err" role="alert">Kode tiket <b><?= e($kode) ?></b> tidak ditemukan. Periksa kembali huruf dan angkanya.</p><?php endif; ?>
+          <?php if ($lacak):
+            $stNow = $lacak['status'];
+            $alur = ['baru', 'diverifikasi', 'diproses', 'selesai'];
+            $posisi = $stNow === 'ditolak' ? 0 : (int)array_search($stNow, $alur, true);
+            $fallback = [
+              'baru' => 'Laporan sudah diterima dan menunggu pemeriksaan petugas desa.',
+              'diverifikasi' => 'Laporan sudah diperiksa dan dinyatakan valid. Petugas desa akan menindaklanjuti.',
+              'diproses' => 'Laporan sedang ditangani petugas desa.',
+              'selesai' => 'Laporan dinyatakan selesai oleh pemerintah desa.',
+              'ditolak' => 'Laporan tidak dapat ditindaklanjuti. Silakan hubungi kantor desa untuk informasi lebih lanjut.',
+            ][$stNow] ?? '';
+          ?>
+            <div class="track" aria-live="polite">
+              <div class="track-head">
+                <div><b><?= e($lacak['kode']) ?></b><small><?= e($lacak['kategori']) ?> • RW <?= e($lacak['rw'] ?: '-') ?> / RT <?= e($lacak['rt'] ?: '-') ?></small></div>
+                <span class="status s-<?= e($stNow) ?>"><?= e($statusLabel[$stNow] ?? $stNow) ?></span>
+              </div>
+
+              <ol class="progress-steps <?= $stNow === 'ditolak' ? 'is-rejected' : '' ?>" aria-label="Tahapan laporan">
+                <?php if ($stNow === 'ditolak'): ?>
+                  <li class="done"><span class="ps-dot" aria-hidden="true"></span><span class="ps-label">Diterima</span></li>
+                  <li class="rejected" aria-current="step"><span class="ps-dot" aria-hidden="true">✕</span><span class="ps-label">Ditolak</span></li>
+                <?php else: foreach ($alur as $i => $s): $cls = $i < $posisi ? 'done' : ($i === $posisi ? 'current' : ''); ?>
+                  <li class="<?= $cls ?>"<?= $i === $posisi ? ' aria-current="step"' : '' ?>><span class="ps-dot" aria-hidden="true"><?= $i < $posisi || $s === 'selesai' && $i === $posisi ? '✓' : '' ?></span><span class="ps-label"><?= e($statusLabel[$s]) ?></span></li>
+                <?php endforeach; endif; ?>
+              </ol>
+
+              <div class="reply-box <?= $stNow === 'ditolak' ? 'is-rejected' : '' ?>">
+                <span class="reply-title">Balasan desa</span>
+                <?php if ($balasan !== ''): ?>
+                  <p><?= e($balasan) ?></p>
+                <?php else: ?>
+                  <p class="reply-fallback"><?= e($fallback) ?></p>
+                <?php endif; ?>
+                <?php $terakhir = $logs ? end($logs)['created_at'] : $lacak['server_time']; ?>
+                <small>Petugas: <b><?= e($lacak['petugas'] !== '' ? $lacak['petugas'] : 'belum ditugaskan') ?></b> • Diperbarui <?= e(tgl($terakhir) . ', ' . date('H:i', strtotime($terakhir))) ?> WIB</small>
+              </div>
+
+              <h4 class="track-sub">Riwayat</h4>
               <ol class="timeline">
-                <?php foreach ($logs as $l): ?><li class="done"><b><?= e($statusLabel[$l['status']] ?? $l['status']) ?></b><small><?= e(tgl($l['created_at']) . ', ' . date('H:i', strtotime($l['created_at']))) ?><?= $l['catatan'] ? ' — ' . e($l['catatan']) : '' ?></small></li><?php endforeach; ?>
-                <?php if ($lacak['status'] !== 'selesai' && $lacak['status'] !== 'ditolak'): ?><li><b>Selesai</b><small>menunggu</small></li><?php endif; ?>
+                <?php foreach ($logs as $l): ?><li class="done<?= $l['status'] === 'ditolak' ? ' is-rejected' : '' ?>"><b><?= e($statusLabel[$l['status']] ?? $l['status']) ?></b><small><?= e(tgl($l['created_at']) . ', ' . date('H:i', strtotime($l['created_at']))) ?> WIB<?= $l['catatan'] ? ' — ' . e($l['catatan']) : '' ?></small></li><?php endforeach; ?>
               </ol>
             </div>
           <?php endif; ?>
@@ -103,7 +140,7 @@ $steps = [['Pilih kategori', 'Jenis masalah yang ditemukan'], ['Ambil foto', 'Wa
     <div class="check-anim"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 8 16-17"/></svg></div>
     <h2>Laporan terkirim!</h2>
     <p>Simpan kode tiket berikut untuk memantau status laporan Anda.</p>
-    <div class="ticket" id="okKode">MM-0000-0000</div>
+    <div class="ticket" id="okKode">MM-TTBB-XXXXXX</div>
     <div class="modal-actions"><a class="btn btn-primary" id="okTrack" href="#">Lacak laporan</a><a class="btn btn-soft" href="<?= url('/lapor') ?>">Lapor lagi</a></div>
   </div>
 </div>

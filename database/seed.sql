@@ -29,21 +29,21 @@ INSERT INTO settings (k, v) VALUES
 ('data_catatan', 'Angka bertanda "contoh" menunggu data resmi dari pemerintah desa.');
 
 INSERT INTO aparatur (nama, jabatan, baris, urutan) VALUES
-('Nama Kepala Desa', 'Kepala Desa', 1, 1),
-('Nama Sekretaris', 'Sekretaris Desa', 2, 1),
-('Nama Aparatur', 'Kaur Keuangan', 3, 1),
-('Nama Aparatur', 'Kaur Umum & Perencanaan', 3, 2),
-('Nama Aparatur', 'Kasi Pemerintahan', 3, 3),
-('Nama Aparatur', 'Kasi Kesejahteraan', 3, 4),
-('Nama Aparatur', 'Kasi Pelayanan', 3, 5);
+('Ahmad Fauzi (contoh)', 'Kepala Desa', 1, 1),
+('Siti Rahmawati (contoh)', 'Sekretaris Desa', 2, 1),
+('Dedi Kurniawan (contoh)', 'Kaur Keuangan', 3, 1),
+('Nur Aisyah (contoh)', 'Kaur Umum & Perencanaan', 3, 2),
+('Rudi Hartono (contoh)', 'Kasi Pemerintahan', 3, 3),
+('Lilis Suryani (contoh)', 'Kasi Kesejahteraan', 3, 4),
+('Agus Setiawan (contoh)', 'Kasi Pelayanan', 3, 5);
 
 -- A. Kondisi Geografis
 INSERT INTO data_items (section, grp, label, value, text_value, unit, is_sample, urutan) VALUES
 ('A','luas','Luas wilayah', 6.14, NULL, 'km²', 0, 1),
-('A','batas','Utara', NULL, 'Menunggu data desa', '', 1, 1),
-('A','batas','Timur', NULL, 'Menunggu data desa', '', 1, 2),
-('A','batas','Selatan', NULL, 'Menunggu data desa', '', 1, 3),
-('A','batas','Barat', NULL, 'Menunggu data desa', '', 1, 4),
+('A','batas','Utara', NULL, 'Laut Jawa (contoh)', '', 1, 1),
+('A','batas','Timur', NULL, 'Desa Tanjung Anom (contoh)', '', 1, 2),
+('A','batas','Selatan', NULL, 'Desa Jati Waringin (contoh)', '', 1, 3),
+('A','batas','Barat', NULL, 'Desa Ketapang (contoh)', '', 1, 4),
 ('A','lahan','Pemukiman', 160, NULL, 'ha', 1, 1),
 ('A','lahan','Persawahan', 230, NULL, 'ha', 1, 2),
 ('A','lahan','Perkebunan', 120, NULL, 'ha', 1, 3),
@@ -183,9 +183,9 @@ INSERT INTO gallery (judul, album, tipe, video_url) VALUES
 ('Profil Desa Marga Mulya', 'Video', 'video', '');
 
 INSERT INTO reports (kode, kategori, keterangan, urgensi, lat, lng, accuracy, rw, rt, patokan, sumber_foto, client_time, server_time, status, petugas) VALUES
-('MM-2611-0031', 'Sampah menumpuk', 'Sampah menumpuk di pinggir saluran dekat jalan desa.', 'rendah', -6.0351, 106.5281, 12, '04', '11', '', 'kamera', '2026-11-16 07:12:00', '2026-11-16 07:12:40', 'selesai', 'Kasi Kesejahteraan'),
-('MM-2611-0038', 'Pohon tumbang', 'Pohon tumbang menutup sebagian jalan setelah hujan deras.', 'sedang', -6.0310, 106.5246, 9, '01', '01', '', 'kamera', '2026-11-18 15:30:00', '2026-11-18 15:31:10', 'diproses', 'Kasi Pemerintahan'),
-('MM-2611-0040', 'Jalan rusak / berlubang', 'Jalan berlubang cukup dalam, berbahaya bagi pengendara motor malam hari.', 'sedang', -6.0372, 106.5302, 15, '03', '07', '', 'kamera', '2026-11-18 21:05:00', '2026-11-18 21:05:30', 'diverifikasi', '');
+('MM-2611-K7QP2X', 'Sampah menumpuk', 'Sampah menumpuk di pinggir saluran dekat jalan desa.', 'rendah', -6.0351, 106.5281, 12, '04', '11', '', 'kamera', '2026-11-16 07:12:00', '2026-11-16 07:12:40', 'selesai', 'Kasi Kesejahteraan'),
+('MM-2611-R4TB9M', 'Pohon tumbang', 'Pohon tumbang menutup sebagian jalan setelah hujan deras.', 'sedang', -6.0310, 106.5246, 9, '01', '01', '', 'kamera', '2026-11-18 15:30:00', '2026-11-18 15:31:10', 'diproses', 'Kasi Pemerintahan'),
+('MM-2611-H8WC3N', 'Jalan rusak / berlubang', 'Jalan berlubang cukup dalam, berbahaya bagi pengendara motor malam hari.', 'sedang', -6.0372, 106.5302, 15, '03', '07', '', 'kamera', '2026-11-18 21:05:00', '2026-11-18 21:05:30', 'diverifikasi', 'Kasi Pemerintahan');
 
 INSERT INTO report_logs (report_id, status, catatan, created_at) VALUES
 (1, 'baru', 'Laporan diterima', '2026-11-16 07:12:40'),

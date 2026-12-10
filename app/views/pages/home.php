@@ -8,7 +8,7 @@ $shortcuts = [
     ['/profil', 'Profil Desa', 'M4 20V9l8-5 8 5v11h-5v-6H9v6z'],
     ['/informasi', 'Informasi & Data', 'M5 20V10M12 20V4M19 20v-7'],
     ['/berita', 'Berita', 'M5 5h11v14H6a1 1 0 01-1-1zM16 9h3v9a1 1 0 01-1 1h-2M8 9h5M8 13h5'],
-    ['/galeri', 'Galeri', 'M4 6h16v12H4zM8 14l3-3 3 3 2-2 3 3M9 9.5a1 1 0 100-.01'],
+    ['/umkm', 'UMKM Desa', 'M4 9l1.5-5h13L20 9M4 9h16M4 9v11h16V9M9 20v-6h6v6'],
     ['/informasi#peta', 'Peta Desa', 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14'],
     ['/lapor', 'Lapor Darurat', 'M12 4l9 16H3zM12 10v4M12 17v.01'],
 ];
@@ -79,10 +79,57 @@ $shortcuts = [
 </div>
 </div>
 
-<section class="section">
-  <div class="container home-grid">
-    <aside class="aparatur-col">
-      <div class="section-pill" data-reveal>Aparatur Desa</div>
+<section class="section potensi-section" id="potensi" aria-labelledby="potensiJudul">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div><span class="eyebrow">Kekuatan desa pesisir</span><h2 id="potensiJudul">Potensi Desa</h2></div>
+      <a class="link-arrow" href="<?= url('/informasi') ?>">Data lengkap</a>
+    </div>
+    <div class="potensi-grid">
+      <?php foreach ($potensi as $k => $pc): ?>
+        <a class="card potensi-card" href="<?= url($pc['href']) ?>" data-reveal style="--i:<?= $k ?>">
+          <span class="potensi-media <?= $pc['media_id'] ? '' : 'ph ph-' . ($k % 4) ?>">
+            <?php if ($pc['media_id']): ?><img src="<?= media_url($pc['media_id']) ?>" alt="<?= e($pc['foto_judul']) ?>" loading="lazy"><?php endif; ?>
+          </span>
+          <span class="potensi-body">
+            <h3><?= e($pc['judul']) ?></h3>
+            <?php if ($pc['teks'] !== ''): ?><p><?= e($pc['teks']) ?></p><?php endif; ?>
+            <span class="link-arrow">Selengkapnya</span>
+          </span>
+        </a>
+      <?php endforeach; ?>
+    </div>
+    <?php partial('contoh_note', ['values' => array_column($potensi, 'teks')]); ?>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container">
+    <?php if ($agenda): $a0 = $agenda[0]; ?>
+    <div class="card agenda-strip" data-reveal>
+      <div class="date-chip big"><b><?= date('d', strtotime($a0['tanggal'])) ?></b><span><?= bulan_singkat($a0['tanggal']) ?></span></div>
+      <div><span class="eyebrow">Agenda terdekat</span><strong><?= e($a0['judul']) ?></strong><small><?= e(tgl($a0['tanggal'], true) . ' • ' . $a0['waktu'] . ' • ' . $a0['lokasi']) ?></small></div>
+      <a href="<?= url('/berita') ?>" class="link-arrow">Semua agenda</a>
+    </div>
+    <?php endif; ?>
+
+    <div class="section-head" data-reveal>
+      <h2>Berita & Artikel</h2>
+      <a class="link-arrow" href="<?= url('/berita') ?>">Lihat semua</a>
+    </div>
+    <div class="grid-3">
+      <?php foreach ($posts as $i => $p) partial('post_card', ['p' => $p, 'i' => $i]); ?>
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0" id="aparatur" aria-labelledby="aparaturJudul">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div><span class="eyebrow">Pemerintahan desa</span><h2 id="aparaturJudul">Aparatur Desa</h2></div>
+      <a class="link-arrow" href="<?= url('/profil#struktur') ?>">Struktur lengkap</a>
+    </div>
+    <div class="aparatur-grid">
       <?php foreach ($aparatur as $k => $a): ?>
         <div class="card person" data-reveal style="--i:<?= $k ?>">
           <?php partial('avatar', ['foto' => $a['foto_id']]); ?>
@@ -90,26 +137,8 @@ $shortcuts = [
           <span class="role"><?= e($a['jabatan']) ?></span>
         </div>
       <?php endforeach; ?>
-      <a class="btn btn-outline btn-block" href="<?= url('/profil#struktur') ?>">Struktur lengkap</a>
-    </aside>
-
-    <div class="main-col">
-      <?php if ($agenda): $a0 = $agenda[0]; ?>
-      <div class="card agenda-strip" data-reveal>
-        <div class="date-chip big"><b><?= date('d', strtotime($a0['tanggal'])) ?></b><span><?= bulan_singkat($a0['tanggal']) ?></span></div>
-        <div><span class="eyebrow">Agenda terdekat</span><strong><?= e($a0['judul']) ?></strong><small><?= e(tgl($a0['tanggal'], true) . ' • ' . $a0['waktu'] . ' • ' . $a0['lokasi']) ?></small></div>
-        <a href="<?= url('/berita') ?>" class="link-arrow">Semua agenda</a>
-      </div>
-      <?php endif; ?>
-
-      <div class="section-head" data-reveal>
-        <h2>Berita & Artikel</h2>
-        <a class="link-arrow" href="<?= url('/berita') ?>">Lihat semua</a>
-      </div>
-      <div class="grid-3">
-        <?php foreach ($posts as $i => $p) partial('post_card', ['p' => $p, 'i' => $i]); ?>
-      </div>
     </div>
+    <?php partial('contoh_note', ['values' => array_column($aparatur, 'nama')]); ?>
   </div>
 </section>
 

@@ -193,12 +193,35 @@ button, input, select, textarea { font: inherit; }
 .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
 .note { font-size: .8rem; color: var(--muted); margin-top: 12px; }
+.note-contoh { display: flex; gap: 8px; align-items: flex-start; background: var(--amber-soft); color: #6E4A00; border-radius: 10px; padding: 9px 12px; margin: 12px 0 16px; line-height: 1.45; }
+.note-contoh svg { flex: none; margin-top: 2px; }
+.org .note-contoh, .card > .note-contoh:last-child { margin-bottom: 0; }
 .center-link { text-align: center; margin-top: 28px; }
 em { font-style: normal; font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--amber); background: var(--amber-soft); padding: 2px 6px; border-radius: 6px; margin-left: 6px; vertical-align: middle; }
 
-.home-grid { display: grid; grid-template-columns: 250px 1fr; gap: 28px; align-items: start; }
-.aparatur-col { display: grid; gap: 14px; position: sticky; top: 140px; }
-.section-pill { background: var(--green); color: #fff; font-family: var(--display); font-weight: 700; padding: 12px 18px; border-radius: 14px; }
+/* Beranda: Potensi Desa & Aparatur */
+.potensi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.card.potensi-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; color: var(--text); transition: transform .4s var(--ease), box-shadow .4s; }
+.potensi-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.potensi-card:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.potensi-media { display: block; position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+.potensi-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+.potensi-card:hover .potensi-media img { transform: scale(1.05); }
+.potensi-body { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 18px; flex: 1; }
+.potensi-body h3 { margin: 0; font-size: 1.05rem; }
+.potensi-body p { margin: 0; color: #3F5A4E; font-size: .86rem; line-height: 1.5; overflow-wrap: anywhere; }
+.potensi-body .link-arrow { margin-top: auto; padding-top: 6px; color: var(--green); font-size: .84rem; }
+.potensi-section .note-contoh, #aparatur .note-contoh { margin-bottom: 0; }
+.aparatur-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+@media (max-width: 640px) {
+  .aparatur-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .potensi-grid { gap: 12px; }
+  .potensi-body { padding: 12px 12px 14px; }
+  .potensi-body h3 { font-size: .95rem; }
+  .potensi-body p { font-size: .8rem; }
+  .aparatur-grid .person { padding: 14px 10px; }
+  .aparatur-grid .role { font-size: .64rem; padding: 4px 8px; }
+}
 .person { padding: 16px; text-align: center; transition: transform .35s var(--ease), box-shadow .35s; }
 .person:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
 .avatar { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 10px; object-fit: cover; }
@@ -320,7 +343,9 @@ em { font-style: normal; font-size: .62rem; font-weight: 700; text-transform: up
 .org-card { width: 190px; text-align: center; background: var(--cream); border: 1px solid var(--mint); border-radius: 14px; padding: 18px 12px; transition: transform .35s var(--ease), box-shadow .35s; }
 .org-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
 .org-card .avatar { width: 76px; height: 76px; }
-.org-card strong { display: block; font-family: var(--display); font-size: .9rem; }
+.org-card strong { display: block; font-family: var(--display); font-size: .9rem; overflow-wrap: anywhere; hyphens: auto; }
+.org-card span { display: block; overflow-wrap: anywhere; }
+.mini b, .person strong { overflow-wrap: anywhere; }
 .org-card span { color: var(--green); font-size: .78rem; font-weight: 600; }
 .org-card.lead { background: var(--mint); border-color: var(--green); }
 
@@ -484,7 +509,35 @@ em { font-style: normal; font-size: .62rem; font-weight: 700; text-transform: up
 .emergency p { margin: 0; font-size: .86rem; color: #8E2B2B; font-weight: 600; }
 .inline-form { display: flex; gap: 8px; }
 .inline-form input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--cream); }
-.track { margin-top: 14px; font-size: .88rem; }
+.track { margin-top: 14px; font-size: .88rem; display: grid; gap: 14px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.track-hint { display: block; color: var(--muted); font-size: .74rem; margin-top: 6px; }
+.track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.track-head b { display: block; font: 700 1rem var(--display); letter-spacing: .02em; }
+.track-head small { color: var(--muted); font-size: .78rem; }
+.track-sub { margin: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.progress-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); counter-reset: none; }
+.progress-steps.is-rejected { grid-template-columns: repeat(2, 1fr); }
+.progress-steps li { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; }
+.progress-steps li + li::before { content: ''; position: absolute; top: 11px; right: 50%; width: 100%; height: 3px; background: var(--mint); z-index: 0; }
+.progress-steps li.done + li::before, .progress-steps li.done + li.current::before { background: var(--green); }
+.ps-dot { position: relative; z-index: 1; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 2px solid var(--mint-3); display: grid; place-items: center; font-size: .7rem; font-weight: 700; color: #fff; }
+.progress-steps li.done .ps-dot { background: var(--green); border-color: var(--green); }
+.progress-steps li.current .ps-dot { background: var(--green); border-color: var(--green); box-shadow: 0 0 0 5px var(--mint); }
+.progress-steps li.rejected .ps-dot { background: var(--red); border-color: var(--red); box-shadow: 0 0 0 5px var(--red-soft); }
+.progress-steps li.rejected::before { background: var(--red) !important; }
+.ps-label { font-size: .72rem; font-weight: 600; color: var(--muted); line-height: 1.2; }
+.progress-steps li.done .ps-label, .progress-steps li.current .ps-label { color: var(--text); }
+.progress-steps li.rejected .ps-label { color: #8E2B2B; }
+.reply-box { background: var(--mint); border-left: 4px solid var(--green); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; }
+.reply-box.is-rejected { background: var(--red-soft); border-left-color: var(--red); }
+.reply-title { font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--green); }
+.reply-box.is-rejected .reply-title { color: #8E2B2B; }
+.reply-box p { margin: 0; color: var(--text); font-size: .9rem; overflow-wrap: anywhere; }
+.reply-box p.reply-fallback { color: #3F5A4E; font-style: italic; }
+.reply-box small { color: var(--muted); font-size: .76rem; }
+.timeline li.is-rejected::before { background: var(--red); border-color: var(--red); }
+.timeline small { overflow-wrap: anywhere; }
 .timeline { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--mint-2); display: grid; gap: 12px; }
 .timeline li { position: relative; color: var(--muted); }
 .timeline li::before { content: ''; position: absolute; left: -25px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--mint-3); }
@@ -532,13 +585,36 @@ em { font-style: normal; font-size: .62rem; font-weight: 700; text-transform: up
 .to-top:active { transform: scale(.94); }
 .empty-state { display: grid; justify-items: center; gap: 10px; padding: 40px 0; }
 
+/* ---------- Direktori UMKM ---------- */
+.umkm-chips { margin-bottom: 16px; }
+.umkm-note { margin: 0 0 20px; }
+.umkm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.card.umkm-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.umkm-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+.umkm-media img { width: 100%; height: 100%; object-fit: cover; }
+.umkm-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.umkm-body h3 { font-size: 1.02rem; margin: 0; }
+.umkm-body p { margin: 0; }
+.umkm-owner { color: var(--muted); font-size: .82rem; }
+.umkm-product { font-weight: 600; color: var(--green); font-size: .9rem; }
+.umkm-desc { color: #3F5A4E; font-size: .85rem; }
+.umkm-price b { font: 700 1.15rem var(--display); color: var(--text); }
+.umkm-price span { color: var(--muted); font-size: .82rem; }
+.umkm-addr { display: flex; gap: 6px; align-items: flex-start; color: var(--muted); font-size: .8rem; }
+.umkm-addr svg { flex: none; margin-top: 2px; }
+.umkm-body .btn { margin-top: auto; }
+.umkm-body > p:last-of-type { margin-bottom: 8px; }
+.btn-wa { background: #157A43; color: #fff; }
+.btn-wa:hover { background: #0F5F33; }
+.btn-wa:disabled { background: #E4E9E6; color: #5F6F67; cursor: not-allowed; transform: none; box-shadow: none; }
+.umkm-empty h2 { margin: 0; font-size: 1.2rem; }
+.umkm-empty svg { color: var(--accent); }
+
 /* ---------- Responsif ---------- */
 @media (max-width: 1100px) {
   .hero-grid { grid-template-columns: 1fr; }
   .tiles { grid-template-columns: repeat(3, 1fr); }
-  .home-grid { grid-template-columns: 1fr; }
-  .aparatur-col { position: static; grid-template-columns: repeat(2, 1fr); }
-  .aparatur-col .section-pill, .aparatur-col .btn { grid-column: 1 / -1; }
+  .potensi-grid { grid-template-columns: repeat(2, 1fr); }
   .with-side, .wide-side, .contact-grid { grid-template-columns: 1fr; }
   .side { position: static; }
   .apbdes-band { grid-template-columns: 1fr; }
@@ -582,7 +658,6 @@ em { font-style: normal; font-size: .62rem; font-weight: 700; text-transform: up
   .tile-ic { width: 40px; height: 40px; }
   .grid-3, .grid-4, .gallery-grid { grid-template-columns: 1fr; }
   .grid-4.batas, .kpi-grid { grid-template-columns: 1fr 1fr; }
-  .aparatur-col { grid-template-columns: 1fr 1fr; }
   .avatar { width: 72px; height: 72px; }
   .rings { gap: 18px; }
   .ring { width: 138px; height: 138px; }

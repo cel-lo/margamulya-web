@@ -139,6 +139,26 @@ CREATE TABLE IF NOT EXISTS messages (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Direktori UMKM warga (halaman /umkm). harga dalam rupiah utuh; whatsapp dinormalkan ke 628xx
+CREATE TABLE IF NOT EXISTS businesses (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nama_usaha VARCHAR(120) NOT NULL,
+  pemilik VARCHAR(100) NOT NULL,
+  kategori VARCHAR(40) NOT NULL,
+  produk VARCHAR(120) NOT NULL,
+  deskripsi VARCHAR(500) NOT NULL DEFAULT '',
+  harga BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  satuan VARCHAR(40) NOT NULL DEFAULT '',
+  whatsapp VARCHAR(16) NOT NULL DEFAULT '',
+  alamat VARCHAR(160) NOT NULL DEFAULT '',
+  foto_id INT NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'terbit',      -- terbit | draf
+  is_sample TINYINT(1) NOT NULL DEFAULT 0,
+  urutan INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_pub (status, kategori, urutan)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Pembatas percobaan (login gagal, kirim pesan) per IP/email; k = sha256 dari kunci
 CREATE TABLE IF NOT EXISTS throttle (
   id INT AUTO_INCREMENT PRIMARY KEY,
